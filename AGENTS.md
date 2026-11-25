@@ -2,6 +2,7 @@
 
 ## Product and implementation
 
+- Use reusable Phoenix function components with Phoenix Storybook stories. Use daisyUI for applicable UI controls and keep application-specific board styling scoped under `.mancala-ui`.
 - Build a locally runnable Kalah game using Elixir, Phoenix, and LiveView.
 - Use six pits per player and four starting seeds per pit. Specify remaining game rules explicitly in the relevant future tasks before implementing them.
 - Support local execution from the terminal and through Docker.
@@ -22,3 +23,7 @@
 - Test implementation using automated tests following the testing pyramid.
 - Include acceptance tests for business flows and the task's observable outcomes.
 - Run checks appropriate to each change and report results and any limitations.
+
+## Project scaffolding
+
+- Start projects with the official language or framework generator when available (for example, `mix phx.new` for Phoenix). Adapt the generated scaffold to the product instead of assembling framework infrastructure manually.
