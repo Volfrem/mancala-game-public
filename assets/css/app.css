@@ -149,7 +149,7 @@ h2 {
   max-width: 440px;
   margin: 20px auto 32px;
 }
-#current-player {
+.current-player {
   text-align: center;
   font-weight: 600;
   margin-bottom: 28px;
@@ -189,11 +189,30 @@ h2 {
   box-shadow: inset 0 3px 6px #70523414;
   border-radius: 40px;
   text-align: center;
+}
+.pit-content, .store {
   padding: 18px 4px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 12px;
+}
+.pit-content {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+button.pit-content:not(:disabled) {
+  cursor: pointer;
+  background: #fff2d7;
+  box-shadow: inset 0 0 0 2px #805e36;
+}
+button.pit-content:not(:disabled):hover {
+  background: #fffbec;
+}
+button.pit-content:focus-visible {
+  outline: 3px solid #253d33;
+  outline-offset: 2px;
 }
 .pit span, .store span {
   font-size: .7rem;
@@ -220,7 +239,7 @@ strong {
   .pits {
     gap: 4px;
   }
-  .pit {
+  .pit-content {
     padding: 12px 0;
   }
   .pit span, .store span {

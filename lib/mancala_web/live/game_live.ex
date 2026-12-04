@@ -12,6 +12,18 @@ defmodule MancalaWeb.GameLive do
 
   def handle_event("start", _params, socket), do: {:noreply, socket}
 
+  def handle_event(
+        "sow",
+        %{"player" => player, "pit" => pit},
+        %{assigns: %{game: %Game{} = game}} = socket
+      )
+      when player in ["1", "2"] and pit in ["1", "2", "3", "4", "5", "6"] do
+    {:noreply,
+     assign(socket, :game, Game.sow(game, String.to_integer(player), String.to_integer(pit)))}
+  end
+
+  def handle_event("sow", _params, socket), do: {:noreply, socket}
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -20,7 +32,7 @@ defmodule MancalaWeb.GameLive do
         <p class="eyebrow">THE CLASSIC SEED-SOWING GAME</p><h1>Kalah</h1>
       </header>
       <GameComponents.welcome :if={is_nil(@game)} />
-      <GameComponents.board :if={@game} game={@game} />
+      <GameComponents.board :if={@game} game={@game} interactive />
     </main>
     """
   end

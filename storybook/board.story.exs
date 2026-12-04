@@ -4,6 +4,14 @@ defmodule MancalaWeb.Stories.Board do
   def function, do: &MancalaWeb.GameComponents.board/1
 
   def variations do
-    [%Variation{id: :initial, attributes: %{game: Mancala.Game.new()}}]
+    game = Mancala.Game.new()
+
+    [
+      %Variation{id: :initial, attributes: %{game: game}},
+      %Variation{
+        id: :after_move,
+        attributes: %{game: Mancala.Game.sow(game, 1, 5), id_prefix: "after-move-"}
+      }
+    ]
   end
 end
