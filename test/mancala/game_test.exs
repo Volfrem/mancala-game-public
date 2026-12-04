@@ -12,4 +12,32 @@ defmodule Mancala.GameTest do
   test "stores are empty and player one starts" do
     assert %Game{player_1_store: 0, player_2_store: 0, current_player: 1} = Game.new()
   end
+
+  test "a move can lap the board twice, refilling the source and skipping the other store" do
+    for {player, own_pits, own_store, other_pits, other_store} <- [
+          {1, :player_1_pits, :player_1_store, :player_2_pits, :player_2_store},
+          {2, :player_2_pits, :player_2_store, :player_1_pits, :player_1_store}
+        ] do
+      game =
+        Game.new()
+        |> Map.replace!(:current_player, player)
+        |> Map.replace!(own_pits, [1, 1, 1, 1, 1, 27])
+        |> Map.replace!(other_pits, [2, 2, 2, 2, 2, 2])
+        |> Map.replace!(own_store, 1)
+        |> Map.replace!(other_store, 3)
+
+      result = Game.sow(game, player, 6)
+
+      assert Map.fetch!(result, own_pits) == [3, 3, 3, 3, 3, 2]
+      assert Map.fetch!(result, other_pits) == [4, 4, 4, 4, 4, 4]
+      assert Map.fetch!(result, own_store) == 4
+      assert Map.fetch!(result, other_store) == 3
+      assert total_seeds(game) == 48
+      assert total_seeds(result) == 48
+    end
+  end
+
+  defp total_seeds(game) do
+    Enum.sum(game.player_1_pits ++ game.player_2_pits) + game.player_1_store + game.player_2_store
+  end
 end

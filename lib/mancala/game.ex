@@ -1,5 +1,5 @@
 defmodule Mancala.Game do
-  @moduledoc "Initial state of a six-pit, four-seed Kalah game."
+  @moduledoc "State and seed sowing for a six-pit, four-seed Kalah game."
   defstruct player_1_pits: [],
             player_2_pits: [],
             player_1_store: 0,
@@ -9,4 +9,54 @@ defmodule Mancala.Game do
   def new do
     %__MODULE__{player_1_pits: List.duplicate(4, 6), player_2_pits: List.duplicate(4, 6)}
   end
+
+  def sow(%__MODULE__{current_player: player} = game, player, pit)
+      when player in [1, 2] and is_integer(pit) and pit in 1..6 do
+    {own_pits, own_store, other_pits} =
+      case player do
+        1 -> {game.player_1_pits, game.player_1_store, game.player_2_pits}
+        2 -> {game.player_2_pits, game.player_2_store, game.player_1_pits}
+      end
+
+    index = pit - 1
+
+    case Enum.at(own_pits, index) do
+      0 ->
+        game
+
+      seeds ->
+        # Both rows are numbered in sowing order. The opponent's store is not on this ring.
+        ring = List.replace_at(own_pits, index, 0) ++ [own_store | other_pits]
+        size = length(ring)
+
+        ring =
+          Enum.reduce(1..seeds, ring, fn step, board ->
+            List.update_at(board, rem(index + step, size), &(&1 + 1))
+          end)
+
+        {own_pits, [own_store | other_pits]} = Enum.split(ring, 6)
+
+        case player do
+          1 ->
+            %{
+              game
+              | player_1_pits: own_pits,
+                player_1_store: own_store,
+                player_2_pits: other_pits,
+                current_player: 2
+            }
+
+          2 ->
+            %{
+              game
+              | player_2_pits: own_pits,
+                player_2_store: own_store,
+                player_1_pits: other_pits,
+                current_player: 1
+            }
+        end
+    end
+  end
+
+  def sow(%__MODULE__{} = game, _player, _pit), do: game
 end

@@ -17,4 +17,20 @@ defmodule MancalaWeb.StorybookTest do
     assert has_element?(view, "#player-1-store strong", "0")
     assert has_element?(view, "#player-2-pit-6 strong", "4")
   end
+
+  test "board variations can appear together without duplicate IDs" do
+    conn = get(build_conn(), "/board")
+
+    boards =
+      conn
+      |> html_response(200)
+      |> LazyHTML.from_document()
+      |> LazyHTML.query("section[aria-label='Kalah game board']")
+
+    assert Enum.count(boards) == 2
+
+    ids = boards |> LazyHTML.query("[id]") |> LazyHTML.attribute("id")
+    assert "game" in ids and "after-move-game" in ids
+    assert Enum.uniq(ids) == ids
+  end
 end

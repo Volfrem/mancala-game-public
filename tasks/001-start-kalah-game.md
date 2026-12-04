@@ -1,6 +1,6 @@
 # 001 — Start a new Kalah game
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 
