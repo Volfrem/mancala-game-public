@@ -37,6 +37,20 @@ defmodule Mancala.GameTest do
     end
   end
 
+  test "only the final seed earns an extra turn, even after a lap" do
+    for {seeds, expected_player} <- [{14, 1}, {15, 2}] do
+      initial = Game.new()
+      game = %{initial | player_1_pits: [1, 1, 1, 1, 1, seeds], player_1_store: 19 - seeds}
+
+      result = Game.sow(game, 1, 6)
+
+      assert result.player_1_store == game.player_1_store + 2
+      assert result.player_2_store == game.player_2_store
+      assert result.current_player == expected_player
+      assert total_seeds(result) == 48
+    end
+  end
+
   defp total_seeds(game) do
     Enum.sum(game.player_1_pits ++ game.player_2_pits) + game.player_1_store + game.player_2_store
   end

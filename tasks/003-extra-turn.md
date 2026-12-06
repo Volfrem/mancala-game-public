@@ -1,6 +1,6 @@
 # 003 — Earn an extra turn
 
-Status: Planned
+Status: Ready for review
 
 ## Purpose
 

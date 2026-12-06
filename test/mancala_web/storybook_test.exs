@@ -27,10 +27,13 @@ defmodule MancalaWeb.StorybookTest do
       |> LazyHTML.from_document()
       |> LazyHTML.query("section[aria-label='Kalah game board']")
 
-    assert Enum.count(boards) == 2
+    assert Enum.count(boards) == 3
 
     ids = boards |> LazyHTML.query("[id]") |> LazyHTML.attribute("id")
     assert "game" in ids and "after-move-game" in ids
     assert Enum.uniq(ids) == ids
+
+    assert boards |> LazyHTML.query("#extra-turn-current-player") |> LazyHTML.text() =~
+             "Player 1 earned an extra turn"
   end
 end
