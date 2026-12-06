@@ -4,7 +4,8 @@ defmodule Mancala.Game do
             player_2_pits: [],
             player_1_store: 0,
             player_2_store: 0,
-            current_player: 1
+            current_player: 1,
+            extra_turn_streak: 0
 
   def new do
     %__MODULE__{player_1_pits: List.duplicate(4, 6), player_2_pits: List.duplicate(4, 6)}
@@ -26,6 +27,7 @@ defmodule Mancala.Game do
 
       seeds ->
         # Both rows are numbered in sowing order. The opponent's store is not on this ring.
+        store_index = length(own_pits)
         ring = List.replace_at(own_pits, index, 0) ++ [own_store | other_pits]
         size = length(ring)
 
@@ -34,7 +36,14 @@ defmodule Mancala.Game do
             List.update_at(board, rem(index + step, size), &(&1 + 1))
           end)
 
-        {own_pits, [own_store | other_pits]} = Enum.split(ring, 6)
+        {own_pits, [own_store | other_pits]} = Enum.split(ring, store_index)
+
+        {current_player, extra_turn_streak} =
+          if rem(index + seeds, size) == store_index do
+            {player, game.extra_turn_streak + 1}
+          else
+            {3 - player, 0}
+          end
 
         case player do
           1 ->
@@ -43,7 +52,8 @@ defmodule Mancala.Game do
               | player_1_pits: own_pits,
                 player_1_store: own_store,
                 player_2_pits: other_pits,
-                current_player: 2
+                current_player: current_player,
+                extra_turn_streak: extra_turn_streak
             }
 
           2 ->
@@ -52,7 +62,8 @@ defmodule Mancala.Game do
               | player_2_pits: own_pits,
                 player_2_store: own_store,
                 player_1_pits: other_pits,
-                current_player: 1
+                current_player: current_player,
+                extra_turn_streak: extra_turn_streak
             }
         end
     end

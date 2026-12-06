@@ -1,6 +1,6 @@
 # 002 — Make a move and pass the turn
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 

@@ -11,6 +11,10 @@ defmodule MancalaWeb.Stories.Board do
       %Variation{
         id: :after_move,
         attributes: %{game: Mancala.Game.sow(game, 1, 5), id_prefix: "after-move-"}
+      },
+      %Variation{
+        id: :extra_turn,
+        attributes: %{game: Mancala.Game.sow(game, 1, 3), id_prefix: "extra-turn-"}
       }
     ]
   end

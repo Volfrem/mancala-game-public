@@ -20,7 +20,7 @@ defmodule MancalaWeb.GameComponents do
     ~H"""
     <section id={@id_prefix <> "game"} aria-label="Kalah game board">
       <p id={@id_prefix <> "current-player"} class="current-player" role="status">
-        Player {@game.current_player}’s turn
+        {turn_status(@game)}
       </p>
       <div class="board">
         <div id={@id_prefix <> "player-2-store"} class="store">
@@ -62,6 +62,15 @@ defmodule MancalaWeb.GameComponents do
     </section>
     """
   end
+
+  defp turn_status(%{current_player: player, extra_turn_streak: 0}),
+    do: "Player #{player}’s turn"
+
+  defp turn_status(%{current_player: player, extra_turn_streak: 1}),
+    do: "Player #{player} earned an extra turn"
+
+  defp turn_status(%{current_player: player, extra_turn_streak: streak}),
+    do: "Player #{player} earned another extra turn (#{streak} in a row)"
 
   attr(:player, :integer, required: true)
   attr(:index, :integer, required: true)
