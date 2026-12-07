@@ -8,8 +8,8 @@ Read a task's description, scope, and dependencies before starting. Keep enough 
 | --- | --- | --- | --- |
 | [001](001-start-kalah-game.md) | Start a new Kalah game | Done | None |
 | [002](002-sow-seeds.md) | Make a move and pass the turn | Done | 001 |
-| [003](003-extra-turn.md) | Earn an extra turn | Ready for review | 002 |
-| [004](004-capture-seeds.md) | Capture opposite seeds | Planned | 003 |
+| [003](003-extra-turn.md) | Earn an extra turn | Done | 002 |
+| [004](004-capture-seeds.md) | Capture opposite seeds | Ready for review | 003 |
 | [005](005-finish-game.md) | Finish a game and show the result | Planned | 004 |
 | [006](006-play-again.md) | Play again after a finished game | Planned | 005 |
 | [007](007-read-rules.md) | Read the rules of Kalah | Planned | 005 |
