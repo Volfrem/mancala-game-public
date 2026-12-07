@@ -1,6 +1,6 @@
 # 004 — Capture opposite seeds
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 

@@ -19,9 +19,18 @@ defmodule MancalaWeb.GameComponents do
   def board(assigns) do
     ~H"""
     <section id={@id_prefix <> "game"} aria-label="Kalah game board">
-      <p id={@id_prefix <> "current-player"} class="current-player" role="status">
+      <p
+        :if={is_nil(@game.result)}
+        id={@id_prefix <> "current-player"}
+        class="current-player"
+        role="status"
+      >
         {turn_status(@game)}
       </p>
+      <div :if={@game.result} id={@id_prefix <> "game-result"} class="current-player" role="status">
+        <p>{result_status(@game.result)}</p>
+        <p>Final score — Player 1: {@game.player_1_store} · Player 2: {@game.player_2_store}</p>
+      </div>
       <div class="board">
         <div id={@id_prefix <> "player-2-store"} class="store">
           <span>Player 2 store</span><strong>{@game.player_2_store}</strong>
@@ -58,10 +67,15 @@ defmodule MancalaWeb.GameComponents do
           <span>Player 1 store</span><strong>{@game.player_1_store}</strong>
         </div>
       </div>
-      <p :if={@interactive} class="caption">Choose a nonempty pit on your side to sow its seeds.</p>
+      <p :if={@interactive and is_nil(@game.result)} class="caption">
+        Choose a nonempty pit on your side to sow its seeds.
+      </p>
     </section>
     """
   end
+
+  defp result_status({:winner, player}), do: "Player #{player} wins!"
+  defp result_status(:draw), do: "Draw!"
 
   defp turn_status(%{current_player: player, extra_turn_streak: 0}),
     do: "Player #{player}’s turn"
