@@ -12,6 +12,13 @@ defmodule MancalaWeb.GameLive do
 
   def handle_event("start", _params, socket), do: {:noreply, socket}
 
+  def handle_event("play-again", _params, %{assigns: %{game: %Game{result: result}}} = socket)
+      when not is_nil(result) do
+    {:noreply, assign(socket, :game, Game.new())}
+  end
+
+  def handle_event("play-again", _params, socket), do: {:noreply, socket}
+
   def handle_event(
         "sow",
         %{"player" => player, "pit" => pit},

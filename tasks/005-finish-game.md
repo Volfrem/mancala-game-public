@@ -1,6 +1,6 @@
 # 005 — Finish a game and show the result
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 
