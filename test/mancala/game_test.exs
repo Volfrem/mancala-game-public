@@ -51,6 +51,63 @@ defmodule Mancala.GameTest do
     end
   end
 
+  test "either player can capture when a full lap ends in the emptied source pit" do
+    for {player, own_pits, own_store, other_pits} <- [
+          {1, :player_1_pits, :player_1_store, :player_2_pits},
+          {2, :player_2_pits, :player_2_store, :player_1_pits}
+        ] do
+      game =
+        Game.new()
+        |> Map.replace!(:current_player, player)
+        |> Map.replace!(own_pits, [1, 1, 1, 1, 1, 13])
+        |> Map.replace!(own_store, 6)
+
+      result = Game.sow(game, player, 6)
+
+      assert Map.fetch!(result, own_pits) == [2, 2, 2, 2, 2, 0]
+      assert Map.fetch!(result, other_pits) == [0, 5, 5, 5, 5, 5]
+      assert Map.fetch!(result, own_store) == 13
+      assert result.current_player != player
+      assert total_seeds(result) == 48
+    end
+  end
+
+  test "an empty opposite pit leaves the landing seed in the mover's pit" do
+    game = %{
+      Game.new()
+      | player_1_pits: [4, 4, 4, 1, 0, 4],
+        player_1_store: 7,
+        player_2_pits: [4, 0, 4, 4, 4, 4],
+        player_2_store: 4
+    }
+
+    result = Game.sow(game, 1, 4)
+
+    assert result.player_1_pits == [4, 4, 4, 0, 1, 4]
+    assert result.player_1_store == game.player_1_store
+    assert result.player_2_pits == game.player_2_pits
+  end
+
+  test "a pit filled earlier in the same move is not empty for the final seed" do
+    game = %{Game.new() | player_1_pits: [17, 1, 1, 1, 0, 1], player_1_store: 3}
+
+    result = Game.sow(game, 1, 1)
+
+    assert result.player_1_pits == [1, 3, 3, 3, 2, 2]
+    assert result.player_2_pits == [5, 5, 5, 5, 5, 5]
+    assert result.player_1_store == 4
+  end
+
+  test "a final seed on the opponent's side cannot capture even in an empty pit" do
+    game = %{Game.new() | player_2_pits: [4, 0, 4, 4, 4, 4], player_2_store: 4}
+
+    result = Game.sow(game, 1, 5)
+
+    assert result.player_2_pits == [5, 1, 4, 4, 4, 4]
+    assert result.player_1_store == 1
+    assert result.player_2_store == 4
+  end
+
   defp total_seeds(game) do
     Enum.sum(game.player_1_pits ++ game.player_2_pits) + game.player_1_store + game.player_2_store
   end

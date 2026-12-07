@@ -27,7 +27,7 @@ defmodule MancalaWeb.StorybookTest do
       |> LazyHTML.from_document()
       |> LazyHTML.query("section[aria-label='Kalah game board']")
 
-    assert Enum.count(boards) == 3
+    assert Enum.count(boards) == 4
 
     ids = boards |> LazyHTML.query("[id]") |> LazyHTML.attribute("id")
     assert "game" in ids and "after-move-game" in ids
@@ -35,5 +35,12 @@ defmodule MancalaWeb.StorybookTest do
 
     assert boards |> LazyHTML.query("#extra-turn-current-player") |> LazyHTML.text() =~
              "Player 1 earned an extra turn"
+  end
+
+  test "capture preview shows the captured seeds in the mover's store" do
+    {:ok, view, _html} = live(build_conn(), "/iframe/board?variation_id=after_capture")
+    assert has_element?(view, "#after-capture-player-1-store strong", "8")
+    assert has_element?(view, "#after-capture-player-1-pit-5 strong", "0")
+    assert has_element?(view, "#after-capture-player-2-pit-2 strong", "0")
   end
 end

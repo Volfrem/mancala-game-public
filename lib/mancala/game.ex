@@ -1,5 +1,5 @@
 defmodule Mancala.Game do
-  @moduledoc "State and seed sowing for a six-pit, four-seed Kalah game."
+  @moduledoc "State, sowing, and captures for a six-pit, four-seed Kalah game."
   defstruct player_1_pits: [],
             player_2_pits: [],
             player_1_store: 0,
@@ -30,6 +30,7 @@ defmodule Mancala.Game do
         store_index = length(own_pits)
         ring = List.replace_at(own_pits, index, 0) ++ [own_store | other_pits]
         size = length(ring)
+        landing_index = rem(index + seeds, size)
 
         ring =
           Enum.reduce(1..seeds, ring, fn step, board ->
@@ -38,8 +39,11 @@ defmodule Mancala.Game do
 
         {own_pits, [own_store | other_pits]} = Enum.split(ring, store_index)
 
+        {own_pits, own_store, other_pits} =
+          capture(own_pits, own_store, other_pits, landing_index)
+
         {current_player, extra_turn_streak} =
-          if rem(index + seeds, size) == store_index do
+          if landing_index == store_index do
             {player, game.extra_turn_streak + 1}
           else
             {3 - player, 0}
@@ -70,4 +74,23 @@ defmodule Mancala.Game do
   end
 
   def sow(%__MODULE__{} = game, _player, _pit), do: game
+
+  defp capture(own_pits, own_store, other_pits, landing_index)
+       when landing_index < length(own_pits) do
+    # The rows run in opposite directions, so pit 1 faces pit 6, pit 2 faces pit 5, and so on.
+    opposite_index = length(other_pits) - 1 - landing_index
+
+    # A count of one after sowing means the pit was empty just before the last seed landed.
+    case {Enum.at(own_pits, landing_index), Enum.at(other_pits, opposite_index)} do
+      {1, opposite_seeds} when opposite_seeds > 0 ->
+        {List.replace_at(own_pits, landing_index, 0), own_store + 1 + opposite_seeds,
+         List.replace_at(other_pits, opposite_index, 0)}
+
+      _ ->
+        {own_pits, own_store, other_pits}
+    end
+  end
+
+  defp capture(own_pits, own_store, other_pits, _landing_index),
+    do: {own_pits, own_store, other_pits}
 end
