@@ -12,6 +12,8 @@ defmodule MancalaWeb.Stories.Board do
       |> Mancala.Game.sow(2, 1)
       |> Mancala.Game.sow(1, 1)
 
+    near_finish = %{game | player_1_pits: [0, 0, 0, 0, 0, 1], player_1_store: 23}
+
     [
       %Variation{id: :initial, attributes: %{game: game}},
       %Variation{
@@ -25,6 +27,10 @@ defmodule MancalaWeb.Stories.Board do
       %Variation{
         id: :after_capture,
         attributes: %{game: after_capture, id_prefix: "after-capture-"}
+      },
+      %Variation{
+        id: :finished,
+        attributes: %{game: Mancala.Game.sow(near_finish, 1, 6), id_prefix: "finished-"}
       }
     ]
   end

@@ -108,6 +108,44 @@ defmodule Mancala.GameTest do
     assert result.player_2_store == 4
   end
 
+  test "an empty side finishes the game even when the last seed lands in the mover's store" do
+    game = %{
+      Game.new()
+      | player_1_pits: [0, 0, 0, 0, 0, 1],
+        player_1_store: 3,
+        player_2_store: 20,
+        extra_turn_streak: 2
+    }
+
+    result = Game.sow(game, 1, 6)
+
+    assert result.result == {:winner, 2}
+    assert result.current_player == nil
+    assert result.extra_turn_streak == 0
+    assert result.player_1_pits == [0, 0, 0, 0, 0, 0]
+    assert result.player_2_pits == [0, 0, 0, 0, 0, 0]
+    assert {result.player_1_store, result.player_2_store} == {4, 44}
+    assert Game.sow(result, 1, 6) == result
+    assert Game.sow(result, 2, 1) == result
+  end
+
+  test "exceeding 24 seeds does not finish a game while both sides still have seeds" do
+    game = %{
+      Game.new()
+      | player_1_pits: [3, 4, 4, 4, 4, 1],
+        player_1_store: 24,
+        player_2_pits: [1, 1, 1, 1, 0, 0]
+    }
+
+    result = Game.sow(game, 1, 6)
+
+    assert result.player_1_store == 25
+    assert result.current_player == 1
+    assert result.extra_turn_streak == 1
+    assert result.result == nil
+    assert total_seeds(result) == 48
+  end
+
   defp total_seeds(game) do
     Enum.sum(game.player_1_pits ++ game.player_2_pits) + game.player_1_store + game.player_2_store
   end
