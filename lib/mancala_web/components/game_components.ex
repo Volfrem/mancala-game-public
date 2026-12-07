@@ -70,6 +70,15 @@ defmodule MancalaWeb.GameComponents do
       <p :if={@interactive and is_nil(@game.result)} class="caption">
         Choose a nonempty pit on your side to sow its seeds.
       </p>
+      <button
+        :if={@interactive and not is_nil(@game.result)}
+        id={@id_prefix <> "play-again"}
+        type="button"
+        class="btn btn-primary mt-4"
+        phx-click="play-again"
+      >
+        Play again
+      </button>
     </section>
     """
   end

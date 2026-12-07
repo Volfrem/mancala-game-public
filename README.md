@@ -6,7 +6,7 @@ On your turn, choose a nonempty pit on your side. Its seeds are sown countercloc
 
 If the last seed lands in an empty pit on your side and the pit directly across from it contains seeds, move the landing seed and all the opposite seeds to your store.
 
-After sowing and any capture, the game ends if either player's pits are all empty, even if the move would otherwise grant an extra turn. Any remaining seeds go to the store on their own side. The higher score wins; equal scores are a draw. No further moves are allowed.
+After sowing and any capture, the game ends if either player's pits are all empty, even if the move would otherwise grant an extra turn. Any remaining seeds go to the store on their own side. The higher score wins; equal scores are a draw. No further moves are allowed on that board. Choose **Play again** to start a fresh game with Player 1 to move.
 
 ## Run from the terminal
 
