@@ -1,6 +1,6 @@
 # 007 — Read the rules of Kalah
 
-Status: Planned
+Status: Ready for review
 
 ## Purpose
 

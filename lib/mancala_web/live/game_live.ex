@@ -38,6 +38,7 @@ defmodule MancalaWeb.GameLive do
       <header>
         <p class="eyebrow">THE CLASSIC SEED-SOWING GAME</p><h1>Kalah</h1>
       </header>
+      <GameComponents.rules details_id="kalah-rules" />
       <GameComponents.welcome :if={is_nil(@game)} />
       <GameComponents.board :if={@game} game={@game} interactive />
     </main>

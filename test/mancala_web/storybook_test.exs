@@ -5,10 +5,18 @@ defmodule MancalaWeb.StorybookTest do
   @endpoint MancalaWeb.StorybookEndpoint
 
   test "component stories are available" do
-    for path <- ["/welcome", "/board"] do
+    for path <- ["/welcome", "/board", "/rules"] do
       conn = get(build_conn(), path)
       assert html_response(conn, 200) =~ "storybook"
     end
+  end
+
+  test "rules story shows the collapsed and expanded states together" do
+    conn = get(build_conn(), "/rules")
+    html = conn |> html_response(200) |> LazyHTML.from_document()
+
+    assert Enum.count(LazyHTML.query(html, "#rules-collapsed:not([open]) > summary")) == 1
+    assert Enum.count(LazyHTML.query(html, "#rules-expanded[open] > summary")) == 1
   end
 
   test "initial board story renders the same board as the game" do

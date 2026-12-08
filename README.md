@@ -2,6 +2,8 @@
 
 A locally hosted Kalah game built with Elixir, Phoenix, and LiveView. Two players share a browser. Start a game to view the board: six pits per player, four seeds per pit, and two empty stores. Player 1 starts.
 
+Open **How to play** on the opening screen or above the board to read the rules without leaving the game.
+
 On your turn, choose a nonempty pit on your side. Its seeds are sown counterclockwise, including your store but skipping the other player's. If the last seed lands in your store, you take another turn; otherwise, play passes to the other player.
 
 If the last seed lands in an empty pit on your side and the pit directly across from it contains seeds, move the landing seed and all the opposite seeds to your store.

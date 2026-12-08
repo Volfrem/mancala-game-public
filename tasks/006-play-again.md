@@ -1,6 +1,6 @@
 # 006 — Play again after a finished game
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 
