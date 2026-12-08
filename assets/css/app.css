@@ -149,6 +149,29 @@ h2 {
   max-width: 440px;
   margin: 20px auto 32px;
 }
+.kalah-rules {
+  max-width: 44rem;
+  margin: 0 auto 1.5rem;
+  padding: .75rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .75rem;
+}
+.kalah-rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.kalah-rules summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.kalah-rules dt {
+  margin-top: .75rem;
+  font-weight: 600;
+}
+.kalah-rules dd {
+  margin: .25rem 0 0;
+  line-height: 1.5;
+}
 .current-player {
   text-align: center;
   font-weight: 600;

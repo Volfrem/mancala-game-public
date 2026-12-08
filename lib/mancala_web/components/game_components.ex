@@ -12,6 +12,49 @@ defmodule MancalaWeb.GameComponents do
     """
   end
 
+  attr(:details_id, :string, required: true)
+  attr(:open, :boolean, default: false)
+
+  def rules(assigns) do
+    ~H"""
+    <details id={@details_id} class="kalah-rules" open={@open}>
+      <summary>How to play</summary>
+      <dl>
+        <dt>Goal</dt>
+        <dd>Finish with the most seeds in your store.</dd>
+        <dt>Setup</dt>
+        <dd>
+          Each player owns six pits and one store: the pits on their side and the store at the
+          end of their row in the sowing direction. Start with four seeds in each pit and both stores empty.
+          Player 1 goes first.
+        </dd>
+        <dt>Sow seeds</dt>
+        <dd>
+          Pick a nonempty pit on your side. Starting at the next position, drop one seed at a
+          time counterclockwise. Include your own store, skip your opponent’s store, and keep
+          going around the board if you still have seeds to drop.
+        </dd>
+        <dt>Extra turn</dt>
+        <dd>
+          If the last seed lands in your store, take another turn unless the game has ended.
+          Otherwise, play passes to the other player.
+        </dd>
+        <dt>Capture</dt>
+        <dd>
+          If the last seed lands in an empty pit on your side and the opposite pit contains seeds,
+          move the landing seed and all seeds in the pit directly across from it into your store.
+        </dd>
+        <dt>Game end</dt>
+        <dd>
+          After sowing and any capture, the game ends if either player’s six pits are empty.
+          Each player collects any seeds still on their side into their own store. The higher
+          score wins. Equal scores are a draw.
+        </dd>
+      </dl>
+    </details>
+    """
+  end
+
   attr(:game, Mancala.Game, required: true)
   attr(:interactive, :boolean, default: false)
   attr(:id_prefix, :string, default: "")
