@@ -33,6 +33,16 @@ docker compose up --build
 
 Open http://localhost:4000. Stop with Ctrl+C, then run `docker compose down` to remove the container. The published port is bound to the local machine.
 
+Compose builds the development image, which also runs Storybook. To try the smaller runtime release separately, use Docker and OpenSSL:
+
+```sh
+docker build --pull -t mancala-runtime .
+SECRET_KEY_BASE="$(openssl rand -hex 64)" docker run --rm \
+  -e SECRET_KEY_BASE -e PHX_HOST=localhost -p 127.0.0.1:4100:4000 mancala-runtime
+```
+
+Open http://localhost:4100 for the game. The runtime image runs as a non-root user and does not include Storybook, Mix, or the build toolchain.
+
 ## Tests and formatting
 
 ```sh
@@ -49,6 +59,25 @@ docker compose run --rm web mix format --check-formatted
 ```
 
 Unit tests cover the initial state, multi-lap sowing, extra turns, captures, and end-of-game scoring. LiveView acceptance tests cover starting a game, passing turns, consecutive extra turns, captures, finished games, and invalid selections.
+
+## Vulnerability scanning
+
+With Elixir/Mix, Docker, and Trivy 0.76.2 on your `PATH`, run:
+
+```sh
+mix local.hex --force
+mix local.rebar --force
+mix deps.get
+mix escript.install hex sobelow 0.16.0 --force
+mix compile --warnings-as-errors
+PATH="${MIX_HOME:-$HOME/.mix}/escripts:$PATH" mix security.scan
+```
+
+Sobelow checks the Elixir/Phoenix source; Trivy checks Hex packages from `mix.lock` and scans a freshly built runtime release image. The separate Compose development image is not part of this scan. A missing or mismatched Hex package inventory fails as incomplete. The report lists each Git-sourced dependency not covered by the Hex advisory scan. The scanners need network access for current advisory data and the image build. Pull requests run the same check and retain the reports as the `security-reports` artifact, including when findings block the check.
+
+Exit codes: `0` means all scans completed with no blocking findings; `1` means high or critical findings need triage; `2` means a scan or its policy could not be evaluated. Sobelow's SARIF `error` level is treated as high. Findings are not automatically waived. To record a reviewed exception in `security/exceptions.json`, copy the exact printed `Triage key` into `key` and add a nonempty `reason` and an `expires` date (`YYYY-MM-DD`). The exception stops applying at the start of that date in UTC. The finding remains in the report while the exception is active.
+
+`mix security.scan` writes reports to `tmp/security-reports` by default; pass a directory to change this. To recheck reports without rerunning the scanners, run `mix security.check tmp/security-reports`. Run `mix test test/mancala/security_check_test.exs test/mancala/security_scan_test.exs` to test the policy and scanner error handling.
 
 ## Component development
 

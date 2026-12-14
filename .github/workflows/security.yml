@@ -1,0 +1,61 @@
+name: Vulnerability scanning
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          otp-version: '27.3.4.3'
+          elixir-version: '1.18.4'
+      - name: Check scan policy
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+          mix test test/mancala/security_check_test.exs test/mancala/security_scan_test.exs
+          mix compile --warnings-as-errors
+      - name: Install scanners
+        run: |
+          mix escript.install hex sobelow 0.16.0 --force
+          archive="$RUNNER_TEMP/trivy.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+            https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz
+          printf 'bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf  %s\n' "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" trivy
+          printf '%s\n' "$HOME/.mix/escripts" "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Scan source, dependencies, and image
+        run: |
+          set +e
+          mix security.scan > "$RUNNER_TEMP/security-scan.log" 2>&1
+          status=$?
+          mkdir -p tmp/security-reports
+          mv "$RUNNER_TEMP/security-scan.log" tmp/security-reports/scan.log
+          case "$status" in
+            0) outcome='Completed with no blocking findings' ;;
+            1) outcome='Completed with blocking findings' ;;
+            *) outcome='Scan incomplete or policy error' ;;
+          esac
+          set -e
+          printf '### Vulnerability scanning\n\n%s. See the security-reports artifact for details.\n\n' "$outcome" >> "$GITHUB_STEP_SUMMARY"
+          awk '/^Totals:|^Scan incomplete/{print}' tmp/security-reports/scan.log
+          exit "$status"
+      - name: Save security reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-reports
+          path: tmp/security-reports/
+          if-no-files-found: warn
+          retention-days: 7
