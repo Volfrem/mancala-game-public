@@ -21,14 +21,14 @@ COPY lib/ lib/
 COPY priv/ priv/
 RUN mix assets.setup && mix compile --warnings-as-errors && mix assets.deploy && mix release
 
-FROM debian:trixie-slim AS runtime
+FROM ubuntu:24.04 AS runtime
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates libncurses6 libssl3t64 libstdc++6 zlib1g \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=release-builder /app/_build/prod/rel/mancala/ ./
-ENV PHX_SERVER=true
+ENV PHX_SERVER=true LANG=C.UTF-8
 USER 65534:65534
 EXPOSE 4000
 CMD ["/app/bin/mancala", "start"]
