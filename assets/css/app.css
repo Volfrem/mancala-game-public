@@ -104,6 +104,13 @@
 
 /* This file is for your main application CSS */
 
+@font-face {
+  font-family: "Metamorphous";
+  src: url("/fonts/Metamorphous-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
 .mancala-ui {
   container-type: inline-size;
 & {
@@ -177,73 +184,135 @@ h2 {
   font-weight: 600;
   margin-bottom: 28px;
 }
+/* A carved tray: round playing wells, long scoring wells, and amber seeds. */
 .board {
+  --pit-label-height: 3.35rem;
+  --pit-label-gap: .6rem;
+  --store-label-width: 4.5rem;
+  --store-label-gap: .65rem;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 96px;
-  gap: 20px;
-  background: #dfc5a0;
-  padding: 28px 20px;
-  border-radius: 36px;
-  box-shadow: 0 12px 32px #253d3314;
+  grid-template-areas: "store-two rows store-one";
+  grid-template-columns: minmax(calc(var(--store-label-width) + 52px), 1fr) minmax(0, 6fr) minmax(calc(var(--store-label-width) + 52px), 1fr);
+  gap: clamp(8px, 1.4cqi, 16px);
+  padding: clamp(8px, 1.6cqi, 18px);
+  background: linear-gradient(172deg, #74482f, #603924 48%, #70452d);
+  border: 1px solid #4d2b1c;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 3px #dca57838, inset 0 -5px 0 #3f221847, 0 8px 20px #3a241c30;
 }
 .rows {
+  grid-area: rows;
+  min-width: 0;
   display: grid;
-  gap: 24px;
-}
-.player h2 {
-  text-align: center;
-  font-size: .85rem;
-  margin: 0 0 10px;
+  gap: 12px;
 }
 .pits {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+  gap: clamp(4px, 1cqi, 10px);
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.reverse {
-  direction: rtl;
-}
+.reverse { direction: rtl; }
 .pit, .store {
-  background: #eedcc2;
-  border: 1px solid #b99b74;
-  box-shadow: inset 0 3px 6px #70523414;
-  border-radius: 40px;
+  display: grid;
+  min-width: 0;
   text-align: center;
+  direction: ltr;
 }
-.pit-content, .store {
-  padding: 18px 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
+.pit { grid-template-rows: var(--pit-label-height) 1fr; gap: var(--pit-label-gap); }
+.player:last-child .pit { grid-template-rows: 1fr var(--pit-label-height); }
+.player:last-child .pit > .well-label { grid-row: 2; }
+.pit-content, .store-well {
+  min-width: 0;
+  background: #e6c5a0;
+  border: 1px solid #704323;
+  background-clip: padding-box;
+  box-shadow: inset 0 4px 8px #50261150;
+  color: #342015;
+  padding: 8px 2px;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 4px;
 }
+.store {
+  grid-template-columns: var(--store-label-width) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--store-label-gap);
+  padding-block: calc(var(--pit-label-height) + var(--pit-label-gap));
+}
+.store-2 { grid-area: store-two; }
+.store-1 {
+  grid-area: store-one;
+  grid-template-columns: minmax(0, 1fr) var(--store-label-width);
+}
+.store-1 > .well-label { grid-column: 2; grid-row: 1; }
+.store-well { height: 100%; border-radius: 40px; }
 .pit-content {
+  position: relative;
+  appearance: none;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
+  min-height: clamp(64px, 11cqi, 100px);
+  border-radius: 46%;
+  line-height: 1;
 }
 button.pit-content:not(:disabled) {
   cursor: pointer;
-  background: #fff2d7;
-  box-shadow: inset 0 0 0 2px #805e36;
+  background-color: #f9e3be;
+  border: 2px solid #53311f;
+  box-shadow: none;
 }
-button.pit-content:not(:disabled):hover {
-  background: #fffbec;
-}
+button.pit-content:not(:disabled):hover { background-color: #fff3da; }
 button.pit-content:focus-visible {
-  outline: 3px solid #253d33;
+  z-index: 1;
+  outline: 3px solid #fff3da;
   outline-offset: 2px;
 }
-.pit span, .store span {
-  font-size: .7rem;
+.well-label {
+  display: grid;
+  align-content: center;
+  gap: .08rem;
+  margin: 3px clamp(2px, .7cqi, 8px);
+  color: #ffc15a;
+  text-shadow: 0 -1px 1px #311b10, 0 1px 0 #b98652;
+  font-family: "Metamorphous", Georgia, serif;
+  font-size: clamp(.58rem, 1.45cqi, .78rem);
+  line-height: 1.2;
+  font-weight: 700;
 }
-strong {
-  font-size: 1.8rem;
-  font-weight: 600;
+.store > .well-label { margin: 0; padding: 6px 4px; }
+.pit strong, .store strong {
+  font-size: clamp(1.05rem, 2.4cqi, 1.55rem);
+  font-weight: inherit;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
+.seed-pile {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+  direction: ltr;
+  width: min(100%, clamp(26px, 6.2cqi, 56px));
+  min-height: clamp(21px, 4.5cqi, 38px);
+}
+.seed {
+  display: block;
+  flex: none;
+  width: clamp(7px, 1.5cqi, 15px);
+  height: clamp(8px, 1.75cqi, 17px);
+  border: 1px solid #702e1b;
+  border-radius: 48% 56% 44% 54%;
+  background: radial-gradient(ellipse at 36% 26%, #ffcc78, #b45626 76%);
+  box-shadow: 0 1px 1px #50261160;
+  transform: rotate(20deg);
+}
+.seed:nth-child(even) { transform: rotate(-24deg); }
 .caption {
   text-align: center;
   font-size: .8rem;
@@ -253,29 +322,25 @@ strong {
   main {
     padding: 32px 12px;
   }
-  .board {
-    gap: 8px;
-    padding: 16px 8px;
-    grid-template-columns: 48px minmax(0, 1fr) 48px;
-    border-radius: 20px;
-  }
-  .pits {
-    gap: 4px;
-  }
-  .pit-content {
-    padding: 12px 0;
-  }
-  .pit span, .store span {
-    font-size: .6rem;
-  }
-  strong {
-    font-size: 1.3rem;
-  }
-  .store {
-    padding: 8px 2px;
-  }
   h1 {
     font-size: 4rem;
   }
 }
+@container(max-width: 640px) {
+  .board {
+    --compact-store-height: 2.5rem;
+    grid-template-areas: "store-two" "rows" "store-one";
+    grid-template-columns: minmax(0, 1fr);
+    gap: .55rem;
+    border-radius: 18px;
+  }
+  .seed-pile { width: min(100%, clamp(23px, 6.2cqi, 36px)); }
+  .store, .store-1 { grid-template-columns: auto auto; grid-template-rows: minmax(0, 1fr); height: var(--compact-store-height); padding: 0; gap: 6px; }
+  .store > .well-label { grid-row: 1; display: flex; align-items: center; gap: 5px; }
+  .store-1 > .well-label { grid-column: 2; }
+  .store-well { min-width: 38px; min-height: 32px; padding: 4px; }
+  .store-2 { justify-self: start; }
+  .store-1 { justify-self: end; }
+}
+
 }
