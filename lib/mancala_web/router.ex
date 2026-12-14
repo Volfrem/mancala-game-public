@@ -7,7 +7,11 @@ defmodule MancalaWeb.Router do
     plug :fetch_live_flash
     plug :put_root_layout, html: {MancalaWeb.Layouts, :root}
     plug :protect_from_forgery
-    plug :put_secure_browser_headers
+
+    plug :put_secure_browser_headers, %{
+      "content-security-policy" =>
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    }
   end
 
   pipeline :api do
