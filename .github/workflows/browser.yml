@@ -1,0 +1,46 @@
+name: Browser regression tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: test/browser/package-lock.json
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          otp-version: '27.3.4.3'
+          elixir-version: '1.18.4'
+      - name: Install game dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+      - name: Install browser dependencies
+        working-directory: test/browser
+        run: |
+          npm ci
+          npx --no-install playwright install --with-deps chromium
+      - name: Run browser regression tests
+        run: npm --prefix test/browser test
+      - name: Save failure traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: browser-test-results
+          path: test/browser/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
