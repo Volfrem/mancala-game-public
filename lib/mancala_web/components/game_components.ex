@@ -58,10 +58,21 @@ defmodule MancalaWeb.GameComponents do
   attr(:game, Mancala.Game, required: true)
   attr(:interactive, :boolean, default: false)
   attr(:id_prefix, :string, default: "")
+  attr(:move_version, :integer, default: 0)
+  attr(:move_trace, :list, default: [])
+  attr(:motion, :string, default: "system", values: ["system", "reduced"])
 
   def board(assigns) do
     ~H"""
-    <section id={@id_prefix <> "game"} aria-label="Kalah game board">
+    <section
+      id={@id_prefix <> "game"}
+      aria-label="Kalah game board"
+      phx-hook={(@interactive or @move_trace != []) && "BoardMotion"}
+      data-move-version={@move_version}
+      data-move-trace={Jason.encode!(@move_trace)}
+      data-motion={@motion}
+      data-interactive={to_string(@interactive)}
+    >
       <p
         :if={is_nil(@game.result)}
         id={@id_prefix <> "current-player"}
@@ -81,6 +92,7 @@ defmodule MancalaWeb.GameComponents do
             <ol class="pits reverse">
               <.pit
                 :for={{count, index} <- Enum.with_index(@game.player_2_pits, 1)}
+                move_version={@move_version}
                 player={2}
                 index={index}
                 count={count}
@@ -94,6 +106,7 @@ defmodule MancalaWeb.GameComponents do
             <ol class="pits">
               <.pit
                 :for={{count, index} <- Enum.with_index(@game.player_1_pits, 1)}
+                move_version={@move_version}
                 player={1}
                 index={index}
                 count={count}
@@ -105,7 +118,28 @@ defmodule MancalaWeb.GameComponents do
           </section>
         </div>
         <.store player={1} count={@game.player_1_store} id_prefix={@id_prefix} />
+        <div
+          id={@id_prefix <> "motion-layer"}
+          class="motion-layer"
+          phx-update="ignore"
+          aria-hidden="true"
+        >
+        </div>
       </div>
+      <details :if={@move_trace != []} id={@id_prefix <> "move-details"} class="move-details">
+        <summary>Last move</summary>
+        <ol>
+          <li :for={step <- @move_trace}>{describe_step(step)}</li>
+        </ol>
+      </details>
+      <button
+        :if={not @interactive and @move_trace != []}
+        type="button"
+        class="btn btn-sm mt-4"
+        data-motion-preview
+      >
+        Preview move
+      </button>
       <p :if={@interactive and is_nil(@game.result)} class="caption">
         Choose a nonempty pit on your side to sow its seeds.
       </p>
@@ -121,6 +155,21 @@ defmodule MancalaWeb.GameComponents do
     </section>
     """
   end
+
+  defp describe_step(%{kind: :sow, from: from, drops: drops}) do
+    "Sow from #{well_name(from)}: " <> Enum.map_join(drops, " → ", &well_name(&1.to))
+  end
+
+  defp describe_step(%{kind: kind, transfers: transfers}) do
+    heading = if kind == :capture, do: "Capture: ", else: "Final sweep: "
+
+    heading <>
+      Enum.map_join(transfers, "; ", fn %{from: from, to: to, count: count} ->
+        "#{count} #{if count == 1, do: "seed", else: "seeds"} from #{well_name(from)} to #{well_name(to)}"
+      end)
+  end
+
+  defp well_name("player-" <> well), do: "Player " <> String.replace(well, "-", " ")
 
   defp result_status({:winner, player}), do: "Player #{player} wins!"
   defp result_status(:draw), do: "Draw!"
@@ -140,6 +189,7 @@ defmodule MancalaWeb.GameComponents do
   attr(:id_prefix, :string, required: true)
   attr(:interactive, :boolean, required: true)
   attr(:selectable, :boolean, required: true)
+  attr(:move_version, :integer, required: true)
 
   defp pit(assigns) do
     assigns =
@@ -161,6 +211,7 @@ defmodule MancalaWeb.GameComponents do
         phx-click={@selectable && "sow"}
         phx-value-player={@player}
         phx-value-pit={@index}
+        phx-value-version={@move_version}
       >
         <.seed_pile count={@count} />
       </button>
@@ -194,9 +245,17 @@ defmodule MancalaWeb.GameComponents do
   attr(:count, :integer, required: true)
 
   defp seed_pile(assigns) do
+    visible_limit = 6
+    assigns = assign(assigns, visible_limit: visible_limit)
+
     ~H"""
-    <span class="seed-pile" aria-hidden="true">
-      <span :for={_ <- List.duplicate(:seed, min(@count, 6))} class="seed"></span>
+    <span
+      class={["seed-pile", @count > @visible_limit && "seed-pile--heaped"]}
+      data-count={@count}
+      data-visible-limit={@visible_limit}
+      aria-hidden="true"
+    >
+      <span :for={_ <- List.duplicate(:seed, min(@count, @visible_limit))} class="seed"></span>
     </span>
     """
   end

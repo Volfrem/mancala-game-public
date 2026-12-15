@@ -53,7 +53,7 @@ defmodule MancalaWeb.SowSeedsTest do
           %{"player" => "1", "pit" => "2extra"},
           %{"player" => "1"}
         ] do
-      render_click(view, "sow", params)
+      render_click(view, "sow", Map.put(params, "version", "2"))
       assert board_state(view) == before
     end
   end

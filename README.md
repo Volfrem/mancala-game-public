@@ -4,9 +4,11 @@ A locally hosted Kalah game built with Elixir, Phoenix, and LiveView. Two player
 
 Open **How to play** on the opening screen or above the board to read the rules without leaving the game.
 
-Round pits sit in two facing rows, with longer wells for the stores. Pits you can play have a heavier rim. Each well shows its exact seed count; large piles show up to six seed shapes so the number stays readable.
+Round pits sit in two facing rows, with longer wells for the stores. Pits you can play have a heavier rim. Wells with more than six seeds show an overlapping heap rather than individual seeds. The gold numbers always show the exact counts.
 
 On your turn, choose a nonempty pit on your side. Its seeds are sown counterclockwise, including your store but skipping the other player's. If the last seed lands in your store, you take another turn; otherwise, play passes to the other player.
+
+The board shows the path of a move, including any capture or final sweep. Wait for the motion to finish before choosing the next pit. With reduced motion enabled in your browser or system, the board updates without animation. Open **Last move** to read the ordered destinations and transfers.
 
 If the last seed lands in an empty pit on your side and the pit directly across from it contains seeds, move the landing seed and all the opposite seeds to your store.
 

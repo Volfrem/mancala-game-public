@@ -1,6 +1,6 @@
 # 010 — Animate Kalah moves
 
-Status: Planned
+Status: Ready for review
 
 ## Purpose
 
@@ -20,7 +20,7 @@ Add motion to the graphical board to show sowing, captures, and the final sweep.
 
 ## Scope boundaries
 
-Board motion only. No changes to rules, scoring, or the graphics from task 009. Sound is outside this task.
+Board motion and two refinements to task 009: a beveled wooden tray with recessed wells, and overlapping heaps for wells with many seeds. No changes to rules or scoring. Sound is outside this task.
 
 ## Dependencies
 

@@ -186,6 +186,7 @@ h2 {
 }
 /* A carved tray: round playing wells, long scoring wells, and amber seeds. */
 .board {
+  position: relative;
   --pit-label-height: 3.35rem;
   --pit-label-gap: .6rem;
   --store-label-width: 4.5rem;
@@ -195,10 +196,18 @@ h2 {
   grid-template-columns: minmax(calc(var(--store-label-width) + 52px), 1fr) minmax(0, 6fr) minmax(calc(var(--store-label-width) + 52px), 1fr);
   gap: clamp(8px, 1.4cqi, 16px);
   padding: clamp(8px, 1.6cqi, 18px);
-  background: linear-gradient(172deg, #74482f, #603924 48%, #70452d);
-  border: 1px solid #4d2b1c;
+  background:
+    repeating-linear-gradient(3deg, transparent 0 5px, #28130724 7px, transparent 9px 16px),
+    repeating-linear-gradient(177deg, transparent 0 13px, #331a1026 16px, transparent 21px 34px),
+    linear-gradient(155deg, #74482f, #54301f 55%, #6d412b);
+  border: 1px solid #472719;
   border-radius: 24px;
-  box-shadow: inset 0 0 0 3px #dca57838, inset 0 -5px 0 #3f221847, 0 8px 20px #3a241c30;
+  box-shadow:
+    inset 0 3px 4px #d29d6b66,
+    inset 0 -5px 8px #2c160e80,
+    0 6px 0 #472719,
+    0 9px 0 #321c14,
+    0 17px 24px #3a241c42;
 }
 .rows {
   grid-area: rows;
@@ -226,10 +235,11 @@ h2 {
 .player:last-child .pit > .well-label { grid-row: 2; }
 .pit-content, .store-well {
   min-width: 0;
-  background: #e6c5a0;
-  border: 1px solid #704323;
+  background-color: #d3a474;
+  background-image: radial-gradient(ellipse at 50% 70%, #fff1d654 0%, transparent 58%, #562d1745 100%);
+  border: 1px solid #4b291a;
   background-clip: padding-box;
-  box-shadow: inset 0 4px 8px #50261150;
+  box-shadow: inset 0 6px 12px #3d1c2560;
   color: #342015;
   padding: 8px 2px;
   display: grid;
@@ -250,7 +260,11 @@ h2 {
   grid-template-columns: minmax(0, 1fr) var(--store-label-width);
 }
 .store-1 > .well-label { grid-column: 2; grid-row: 1; }
-.store-well { height: 100%; border-radius: 40px; }
+.store-well {
+  height: 100%;
+  border-radius: 40px;
+  box-shadow: inset 0 7px 14px #3d1c2570;
+}
 .pit-content {
   position: relative;
   appearance: none;
@@ -262,11 +276,11 @@ h2 {
 }
 button.pit-content:not(:disabled) {
   cursor: pointer;
-  background-color: #f9e3be;
-  border: 2px solid #53311f;
-  box-shadow: none;
+  background-color: #f0ca95;
+  border: 2px solid #4b291a;
+  box-shadow: inset 0 5px 10px #51280f55;
 }
-button.pit-content:not(:disabled):hover { background-color: #fff3da; }
+button.pit-content:not(:disabled):hover { background-color: #ffe1af; }
 button.pit-content:focus-visible {
   z-index: 1;
   outline: 3px solid #fff3da;
@@ -308,11 +322,60 @@ button.pit-content:focus-visible {
   height: clamp(8px, 1.75cqi, 17px);
   border: 1px solid #702e1b;
   border-radius: 48% 56% 44% 54%;
-  background: radial-gradient(ellipse at 36% 26%, #ffcc78, #b45626 76%);
-  box-shadow: 0 1px 1px #50261160;
+  background: radial-gradient(ellipse at 34% 26%, #ffe1a0, #e39951 38%, #a84822 78%, #71301a);
+  box-shadow: 0 2px 2px #50261170;
   transform: rotate(20deg);
 }
 .seed:nth-child(even) { transform: rotate(-24deg); }
+.seed-pile--heaped {
+  position: relative;
+  min-height: max(29px, 4.5cqi);
+}
+.seed-pile--heaped .seed {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: var(--heap-x) var(--heap-y);
+}
+.seed-pile--heaped .seed:nth-child(1) { --heap-x: -115%; --heap-y: -10%; }
+.seed-pile--heaped .seed:nth-child(2) { --heap-x: -50%; --heap-y: 1%; }
+.seed-pile--heaped .seed:nth-child(3) { --heap-x: 13%; --heap-y: -14%; }
+.seed-pile--heaped .seed:nth-child(4) { --heap-x: -83%; --heap-y: -62%; }
+.seed-pile--heaped .seed:nth-child(5) { --heap-x: -16%; --heap-y: -56%; }
+.seed-pile--heaped .seed:nth-child(6) { --heap-x: -54%; --heap-y: -112%; }
+.motion-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.motion-seed {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 14px;
+  height: 16px;
+  border: 1px solid #702e1b;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 34% 26%, #ffe1a0, #e39951 38%, #a84822 78%, #71301a);
+  box-shadow: 0 3px 4px #32170e88;
+}
+.motion-seed--group {
+  width: auto;
+  height: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #27170e;
+  font-size: .75rem;
+  font-weight: 750;
+  background: #ffe1a0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-layer { display: none; }
+}
+.move-details {
+  margin-top: 1.25rem;
+  font-size: .85rem;
+}
+.move-details ol { list-style: decimal; padding-inline-start: 1.5rem; }
 .caption {
   text-align: center;
   font-size: .8rem;
