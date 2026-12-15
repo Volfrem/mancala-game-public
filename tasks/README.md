@@ -13,6 +13,6 @@ Read a task's description, scope, and dependencies before starting. Keep enough 
 | [005](005-finish-game.md) | Finish a game and show the result | Done | 004 |
 | [006](006-play-again.md) | Play again after a finished game | Done | 005 |
 | [007](007-read-rules.md) | Read the rules of Kalah | Done | 005 |
-| [008](008-vulnerability-scanning.md) | Add vulnerability scanning | Ready for review | 001 |
-| [009](009-board-graphics.md) | Add graphics to the Kalah board | Planned | 005 |
+| [008](008-vulnerability-scanning.md) | Add vulnerability scanning | Done | 001 |
+| [009](009-board-graphics.md) | Add graphics to the Kalah board | Ready for review | 005 |
 | [010](010-board-animations.md) | Animate Kalah moves | Planned | 009 |

@@ -75,12 +75,10 @@ defmodule MancalaWeb.GameComponents do
         <p>Final score — Player 1: {@game.player_1_store} · Player 2: {@game.player_2_store}</p>
       </div>
       <div class="board">
-        <div id={@id_prefix <> "player-2-store"} class="store">
-          <span>Player 2 store</span><strong>{@game.player_2_store}</strong>
-        </div>
+        <.store player={2} count={@game.player_2_store} id_prefix={@id_prefix} />
         <div class="rows">
           <section class="player" aria-label="Player 2 pits">
-            <h2>Player 2</h2><ol class="pits reverse">
+            <ol class="pits reverse">
               <.pit
                 :for={{count, index} <- Enum.with_index(@game.player_2_pits, 1)}
                 player={2}
@@ -93,7 +91,7 @@ defmodule MancalaWeb.GameComponents do
             </ol>
           </section>
           <section class="player" aria-label="Player 1 pits">
-            <h2>Player 1</h2><ol class="pits">
+            <ol class="pits">
               <.pit
                 :for={{count, index} <- Enum.with_index(@game.player_1_pits, 1)}
                 player={1}
@@ -106,9 +104,7 @@ defmodule MancalaWeb.GameComponents do
             </ol>
           </section>
         </div>
-        <div id={@id_prefix <> "player-1-store"} class="store">
-          <span>Player 1 store</span><strong>{@game.player_1_store}</strong>
-        </div>
+        <.store player={1} count={@game.player_1_store} id_prefix={@id_prefix} />
       </div>
       <p :if={@interactive and is_nil(@game.result)} class="caption">
         Choose a nonempty pit on your side to sow its seeds.
@@ -155,6 +151,7 @@ defmodule MancalaWeb.GameComponents do
 
     ~H"""
     <li id={"#{@id_prefix}player-#{@player}-pit-#{@index}"} class="pit" aria-label={@label}>
+      <span class="well-label" aria-hidden="true">Pit {@index}<strong>{@count}</strong></span>
       <button
         :if={@interactive}
         type="button"
@@ -165,12 +162,42 @@ defmodule MancalaWeb.GameComponents do
         phx-value-player={@player}
         phx-value-pit={@index}
       >
-        <span>Pit {@index}</span><strong>{@count}</strong>
+        <.seed_pile count={@count} />
       </button>
       <div :if={not @interactive} class="pit-content">
-        <span>Pit {@index}</span><strong>{@count}</strong>
+        <.seed_pile count={@count} />
       </div>
     </li>
+    """
+  end
+
+  attr(:player, :integer, required: true)
+  attr(:count, :integer, required: true)
+  attr(:id_prefix, :string, required: true)
+
+  defp store(assigns) do
+    ~H"""
+    <div
+      id={"#{@id_prefix}player-#{@player}-store"}
+      class={"store store-#{@player}"}
+      role="group"
+      aria-label={"Player #{@player} store: #{@count} seeds"}
+    >
+      <span class="well-label" aria-hidden="true">
+        Player {@player} store<strong>{@count}</strong>
+      </span>
+      <div class="store-well"><.seed_pile count={@count} /></div>
+    </div>
+    """
+  end
+
+  attr(:count, :integer, required: true)
+
+  defp seed_pile(assigns) do
+    ~H"""
+    <span class="seed-pile" aria-hidden="true">
+      <span :for={_ <- List.duplicate(:seed, min(@count, 6))} class="seed"></span>
+    </span>
     """
   end
 end

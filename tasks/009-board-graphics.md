@@ -1,6 +1,6 @@
 # 009 — Add graphics to the Kalah board
 
-Status: Planned
+Status: Ready for review
 
 ## Purpose
 
