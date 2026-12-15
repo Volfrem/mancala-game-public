@@ -52,9 +52,25 @@ defmodule MancalaWeb.StorybookTest do
     assert has_element?(view, "#after-capture-player-2-pit-2 strong", "0")
   end
 
+  test "motion stories offer the same move details with and without animation" do
+    for {scenario, phase} <- [
+          {"sowing", "Sow from"},
+          {"capture", "Capture:"},
+          {"sweep", "Final sweep:"}
+        ],
+        mode <- ["system", "reduced"] do
+      id = "#{scenario}_#{mode}"
+      {:ok, view, _html} = live(build_conn(), "/iframe/board_motion?variation_id=#{id}")
+      assert has_element?(view, "##{id}-game[data-motion='#{mode}'] [data-motion-preview]")
+      assert has_element?(view, "##{id}-move-details li", phase)
+    end
+  end
+
   test "a crowded well retains its exact count and an empty well has no seeds" do
     {:ok, view, _html} = live(build_conn(), "/iframe/board?variation_id=crowded")
     assert has_element?(view, "#crowded-player-1-pit-2 strong", "19")
+    assert has_element?(view, "#crowded-player-1-pit-2 .seed-pile--heaped[aria-hidden=true]")
+    refute has_element?(view, "#crowded-player-1-pit-3 .seed-pile--heaped")
     assert has_element?(view, "#crowded-player-1-pit-2 .seed:nth-child(6):last-child")
     refute has_element?(view, "#crowded-player-1-pit-1 .seed")
   end
