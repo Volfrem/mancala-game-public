@@ -1,6 +1,6 @@
 # 010 — Animate Kalah moves
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 

@@ -15,4 +15,5 @@ Read a task's description, scope, and dependencies before starting. Keep enough 
 | [007](007-read-rules.md) | Read the rules of Kalah | Done | 005 |
 | [008](008-vulnerability-scanning.md) | Add vulnerability scanning | Done | 001 |
 | [009](009-board-graphics.md) | Add graphics to the Kalah board | Done | 005 |
-| [010](010-board-animations.md) | Animate Kalah moves | Ready for review | 009 |
+| [010](010-board-animations.md) | Animate Kalah moves | Done | 009 |
+| [011](011-browser-regressions.md) | Cover animated moves with browser regression tests | Ready for review | 010 |

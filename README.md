@@ -64,6 +64,20 @@ docker compose run --rm web mix format --check-formatted
 
 Unit tests cover the initial state, multi-lap sowing, extra turns, captures, and end-of-game scoring. LiveView acceptance tests cover starting a game, passing turns, consecutive extra turns, captures, finished games, and invalid selections.
 
+### Browser regression tests
+
+With Node.js 22, npm, and the project's Mix dependencies installed, run:
+
+```sh
+npm --prefix test/browser ci
+(cd test/browser && npx --no-install playwright install chromium)
+npm --prefix test/browser test
+```
+
+Leave ports 4000 and 4001 free so Playwright can start and stop its own Phoenix server. To test an already-running preview built from this checkout, including a Docker Compose preview, use `MANCALA_USE_RUNNING_SERVER=1 npm --prefix test/browser test` instead. On Linux, use `playwright install --with-deps chromium` if browser system dependencies are missing.
+
+The Chromium suite covers landing-time counts, input during extra-turn playback, reduced motion, and keyboard restart behavior. Pull requests run the suite automatically and retain failure traces in the `browser-test-results` artifact.
+
 ## Vulnerability scanning
 
 With Elixir/Mix, Docker, and Trivy 0.76.2 on your `PATH`, run:

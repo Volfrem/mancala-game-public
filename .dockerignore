@@ -5,3 +5,5 @@ _build
 deps
 priv/static/assets
 tmp
+test/browser/node_modules
+test/browser/test-results
