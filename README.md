@@ -1,6 +1,8 @@
 # Mancala Game
 
-A locally hosted Kalah game built with Elixir, Phoenix, and LiveView. Two players share a browser. Start a game to view the board: six pits per player, four seeds per pit, and two empty stores. Player 1 starts.
+A locally hosted Kalah game built with Elixir, Phoenix, and LiveView. Two players can share a browser, or one player can play against the computer. Start a game to view the board: six pits per player, four seeds per pit, and two empty stores. Player 1 starts.
+
+Choose **Start a new game** for two people or **Play against the computer** for solo play. In solo play, you go first and the computer plays the upper row. **Play again** keeps the selected mode.
 
 Open **How to play** on the opening screen or above the board to read the rules without leaving the game.
 

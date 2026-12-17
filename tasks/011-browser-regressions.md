@@ -1,6 +1,6 @@
 # 011 — Cover animated moves with browser regression tests
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 
