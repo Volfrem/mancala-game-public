@@ -1,6 +1,6 @@
 # 012 — Play against the computer
 
-Status: Ready for review
+Status: Done
 
 ## Purpose
 

@@ -17,4 +17,4 @@ Read a task's description, scope, and dependencies before starting. Keep enough 
 | [009](009-board-graphics.md) | Add graphics to the Kalah board | Done | 005 |
 | [010](010-board-animations.md) | Animate Kalah moves | Done | 009 |
 | [011](011-browser-regressions.md) | Cover animated moves with browser regression tests | Done | 010 |
-| [012](012-computer-opponent.md) | Play against the computer | Ready for review | 006, 010, 011 |
+| [012](012-computer-opponent.md) | Play against the computer | Done | 006, 010, 011 |
