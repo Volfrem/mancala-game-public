@@ -164,3 +164,35 @@ test("the final move keeps its score when Enter repeats and allows a fresh resta
   await expect(page.locator("#game-result")).toHaveCount(0)
   await expect(pit(page, 1, 1).locator("strong")).toHaveText("4")
 })
+
+test("the computer waits for the human's animation and plays its extra turn", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.locator(".phx-connected #start-computer-game").click()
+  await recordFlights(page, ["player-2-store"], "sow")
+  await pit(page, 1, 1).getByRole("button").focus()
+  await page.keyboard.press("Space")
+  for (const [version, drops] of [[1, 4], [2, 4], [3, 5]]) {
+    await expect(board(page)).toHaveAttribute("data-move-version", String(version))
+    const offset = version === 1 ? 0 : version === 2 ? 4 : 8
+    for (let i = 0; i < drops; i++) {
+      await expect.poll(() => page.evaluate(() => window.pausedFlights.length)).toBe(offset + i + 1)
+      await page.evaluate(index => window.pausedFlights[index].finish(), offset + i)
+    }
+  }
+  await expect(moving(page)).toHaveCount(0)
+  await expect(page.locator("#current-player")).toHaveText("Your turn")
+  await expect(page.locator(".pit button:not(:disabled):focus")).toHaveCount(1)
+  await expect(page.locator("#player-2-store strong")).toHaveText("2")
+})
+
+test("the computer takes its turns with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await page.locator(".phx-connected #start-computer-game").click()
+  await recordFlights(page, ["player-2-store"])
+  await pit(page, 1, 1).getByRole("button").click()
+  await expect(board(page)).toHaveAttribute("data-move-version", "3")
+  await expect(page.locator("#current-player")).toHaveText("Your turn")
+  expect(await page.evaluate(() => window.flights)).toEqual([])
+})

@@ -5,9 +5,12 @@ defmodule MancalaWeb.GameComponents do
     ~H"""
     <section id="welcome" class="welcome" aria-labelledby="welcome-title">
       <h2 id="welcome-title">A board for two.</h2>
-      <p>Share a device and start with 48 seeds, twelve pits, and two empty stores.</p>
+      <p>Share a device with a friend or play the computer.</p>
       <button id="start-game" class="btn btn-primary" phx-click="start">Start a new game
       <span aria-hidden="true">→</span></button>
+      <button id="start-computer-game" class="btn mt-2 sm:mt-0" phx-click="start-computer">
+        Play against the computer
+      </button>
     </section>
     """
   end
@@ -62,6 +65,8 @@ defmodule MancalaWeb.GameComponents do
   attr(:move_trace, :list, default: [])
   attr(:motion, :string, default: "system", values: ["system", "reduced"])
 
+  attr(:mode, :atom, default: :local, values: [:local, :computer])
+
   def board(assigns) do
     ~H"""
     <section
@@ -72,52 +77,74 @@ defmodule MancalaWeb.GameComponents do
       data-move-trace={Jason.encode!(@move_trace)}
       data-motion={@motion}
       data-interactive={to_string(@interactive)}
+      data-computer-turn={
+        to_string(
+          @interactive and @mode == :computer and @game.current_player == 2 and is_nil(@game.result)
+        )
+      }
     >
       <p
         :if={is_nil(@game.result)}
         id={@id_prefix <> "current-player"}
         class="current-player"
         role="status"
+        tabindex={@mode == :computer && "-1"}
       >
-        {turn_status(@game)}
+        {turn_status(@game, @mode)}
       </p>
       <div :if={@game.result} id={@id_prefix <> "game-result"} class="current-player" role="status">
-        <p>{result_status(@game.result)}</p>
-        <p>Final score — Player 1: {@game.player_1_store} · Player 2: {@game.player_2_store}</p>
+        <p>{result_status(@game.result, @mode)}</p>
+        <p>
+          Final score — {side_name(1, @mode)}: {@game.player_1_store} · {side_name(2, @mode)}: {@game.player_2_store}
+        </p>
       </div>
       <div class="board">
-        <.store player={2} count={@game.player_2_store} id_prefix={@id_prefix} />
+        <.store
+          player={2}
+          name={side_name(2, @mode)}
+          count={@game.player_2_store}
+          id_prefix={@id_prefix}
+        />
         <div class="rows">
-          <section class="player" aria-label="Player 2 pits">
+          <section class="player" aria-label={side_name(2, @mode) <> " pits"}>
             <ol class="pits reverse">
               <.pit
                 :for={{count, index} <- Enum.with_index(@game.player_2_pits, 1)}
                 move_version={@move_version}
                 player={2}
+                name={side_name(2, @mode)}
                 index={index}
                 count={count}
                 id_prefix={@id_prefix}
                 interactive={@interactive}
-                selectable={@game.current_player == 2 and count > 0}
+                selectable={
+                  is_nil(@game.result) and @game.current_player == 2 and count > 0 and @mode == :local
+                }
               />
             </ol>
           </section>
-          <section class="player" aria-label="Player 1 pits">
+          <section class="player" aria-label={side_name(1, @mode) <> " pits"}>
             <ol class="pits">
               <.pit
                 :for={{count, index} <- Enum.with_index(@game.player_1_pits, 1)}
                 move_version={@move_version}
                 player={1}
+                name={side_name(1, @mode)}
                 index={index}
                 count={count}
                 id_prefix={@id_prefix}
                 interactive={@interactive}
-                selectable={@game.current_player == 1 and count > 0}
+                selectable={is_nil(@game.result) and @game.current_player == 1 and count > 0}
               />
             </ol>
           </section>
         </div>
-        <.store player={1} count={@game.player_1_store} id_prefix={@id_prefix} />
+        <.store
+          player={1}
+          name={side_name(1, @mode)}
+          count={@game.player_1_store}
+          id_prefix={@id_prefix}
+        />
         <div
           id={@id_prefix <> "motion-layer"}
           class="motion-layer"
@@ -129,7 +156,7 @@ defmodule MancalaWeb.GameComponents do
       <details :if={@move_trace != []} id={@id_prefix <> "move-details"} class="move-details">
         <summary>Last move</summary>
         <ol>
-          <li :for={step <- @move_trace}>{describe_step(step)}</li>
+          <li :for={step <- @move_trace}>{describe_step(step, @mode)}</li>
         </ol>
       </details>
       <button
@@ -156,34 +183,45 @@ defmodule MancalaWeb.GameComponents do
     """
   end
 
-  defp describe_step(%{kind: :sow, from: from, drops: drops}) do
-    "Sow from #{well_name(from)}: " <> Enum.map_join(drops, " → ", &well_name(&1.to))
+  defp describe_step(%{kind: :sow, from: from, drops: drops}, mode) do
+    "Sow from #{well_name(from, mode)}: " <> Enum.map_join(drops, " → ", &well_name(&1.to, mode))
   end
 
-  defp describe_step(%{kind: kind, transfers: transfers}) do
+  defp describe_step(%{kind: kind, transfers: transfers}, mode) do
     heading = if kind == :capture, do: "Capture: ", else: "Final sweep: "
 
     heading <>
       Enum.map_join(transfers, "; ", fn %{from: from, to: to, count: count} ->
-        "#{count} #{if count == 1, do: "seed", else: "seeds"} from #{well_name(from)} to #{well_name(to)}"
+        "#{count} #{if count == 1, do: "seed", else: "seeds"} from #{well_name(from, mode)} to #{well_name(to, mode)}"
       end)
   end
 
-  defp well_name("player-" <> well), do: "Player " <> String.replace(well, "-", " ")
+  defp well_name("player-" <> well, mode) do
+    [player, position] = String.split(well, "-", parts: 2)
+    side_name(String.to_integer(player), mode) <> " " <> String.replace(position, "-", " ")
+  end
 
-  defp result_status({:winner, player}), do: "Player #{player} wins!"
-  defp result_status(:draw), do: "Draw!"
+  defp side_name(1, :computer), do: "You"
+  defp side_name(2, :computer), do: "Computer"
+  defp side_name(player, :local), do: "Player #{player}"
 
-  defp turn_status(%{current_player: player, extra_turn_streak: 0}),
-    do: "Player #{player}’s turn"
+  defp result_status({:winner, 1}, :computer), do: "You win!"
+  defp result_status({:winner, player}, mode), do: "#{side_name(player, mode)} wins!"
+  defp result_status(:draw, _mode), do: "Draw!"
 
-  defp turn_status(%{current_player: player, extra_turn_streak: 1}),
-    do: "Player #{player} earned an extra turn"
+  defp turn_status(%{current_player: 1, extra_turn_streak: 0}, :computer), do: "Your turn"
 
-  defp turn_status(%{current_player: player, extra_turn_streak: streak}),
-    do: "Player #{player} earned another extra turn (#{streak} in a row)"
+  defp turn_status(%{current_player: player, extra_turn_streak: 0}, mode),
+    do: "#{side_name(player, mode)}’s turn"
+
+  defp turn_status(%{current_player: player, extra_turn_streak: 1}, mode),
+    do: "#{side_name(player, mode)} earned an extra turn"
+
+  defp turn_status(%{current_player: player, extra_turn_streak: streak}, mode),
+    do: "#{side_name(player, mode)} earned another extra turn (#{streak} in a row)"
 
   attr(:player, :integer, required: true)
+  attr(:name, :string, required: true)
   attr(:index, :integer, required: true)
   attr(:count, :integer, required: true)
   attr(:id_prefix, :string, required: true)
@@ -196,7 +234,7 @@ defmodule MancalaWeb.GameComponents do
       assign(
         assigns,
         :label,
-        "Player #{assigns.player} pit #{assigns.index}: #{assigns.count} seeds"
+        "#{assigns.name} pit #{assigns.index}: #{assigns.count} seeds"
       )
 
     ~H"""
@@ -223,6 +261,7 @@ defmodule MancalaWeb.GameComponents do
   end
 
   attr(:player, :integer, required: true)
+  attr(:name, :string, required: true)
   attr(:count, :integer, required: true)
   attr(:id_prefix, :string, required: true)
 
@@ -232,10 +271,10 @@ defmodule MancalaWeb.GameComponents do
       id={"#{@id_prefix}player-#{@player}-store"}
       class={"store store-#{@player}"}
       role="group"
-      aria-label={"Player #{@player} store: #{@count} seeds"}
+      aria-label={"#{@name} store: #{@count} seeds"}
     >
       <span class="well-label" aria-hidden="true">
-        Player {@player} store<strong>{@count}</strong>
+        {@name} store<strong>{@count}</strong>
       </span>
       <div class="store-well"><.seed_pile count={@count} /></div>
     </div>

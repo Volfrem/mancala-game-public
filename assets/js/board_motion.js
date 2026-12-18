@@ -48,10 +48,12 @@ export const BoardMotion = {
     this.preference.addEventListener("change", this.abort)
     window.addEventListener("resize", this.abort)
     document.addEventListener("visibilitychange", this.abort)
+    this.continueComputerTurn(this.version)
   },
 
   beforeUpdate() {
     this.focusedPit = this.el.querySelector(".pit-content:focus")
+    this.focusedTurn = this.el.querySelector("[role='status'][tabindex='-1']:focus")
   },
 
   updated() {
@@ -64,13 +66,38 @@ export const BoardMotion = {
     this.version = version
     this.abort()
     if (this.focusedPit && (!this.focusedPit.isConnected || this.focusedPit.disabled)) {
-      this.el.querySelector("button.pit-content:not(:disabled), [phx-click='play-again']")?.focus({preventScroll: true})
+      const target = this.nextControl() || this.el.querySelector("[role='status'][tabindex='-1']")
+      target?.focus({preventScroll: true})
+    } else if (this.focusedTurn && !this.focusedTurn.isConnected) {
+      this.nextControl()?.focus({preventScroll: true})
     }
     this.focusedPit = null
-    if (this.el.dataset.interactive === "true") this.play()
+    this.focusedTurn = null
+    if (this.el.dataset.interactive === "true") this.playMove(version)
+  },
+
+  async playMove(version) {
+    await this.play()
+    if (version !== this.version || !this.el.isConnected) return
+    this.continueComputerTurn(version)
+    if (this.el.dataset.computerTurn === "false" && this.el.contains(document.activeElement) &&
+        document.activeElement.matches("[role='status'][tabindex='-1']")) {
+      this.nextControl()?.focus({preventScroll: true})
+    }
+  },
+
+  nextControl() {
+    return this.el.querySelector("button.pit-content:not(:disabled), [phx-click='play-again']")
+  },
+
+  continueComputerTurn(version) {
+    if (!this.playback && this.el.dataset.computerTurn === "true") {
+      this.pushEvent("move-played", {version})
+    }
   },
 
   disconnected() { this.abort() },
+  reconnected() { this.continueComputerTurn(this.version) },
 
   destroyed() {
     this.abort()
